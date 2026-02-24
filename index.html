@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glosario Interactivo: El Origen del Estado Moderno</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;700&family=Inter:wght@300;400;600&display=swap');
+
+        :root {
+            --gold: #d4af37;
+            --royal-blue: #1a365d;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f4eb;
+            color: #2d3748;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Crimson Pro', serif;
+        }
+
+        .glossary-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .glossary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .royal-border {
+            border-top: 4px solid var(--gold);
+        }
+
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+
+        .bg-royal {
+            background-color: var(--royal-blue);
+        }
+
+        .text-gold {
+            color: var(--gold);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-royal text-white py-12 px-6 text-center shadow-2xl relative overflow-hidden">
+        <div class="relative z-10">
+            <h1 class="text-5xl md:text-6xl font-bold mb-4">👑 Monarquías Absolutas</h1>
+            <p class="text-xl text-gold italic font-light max-w-2xl mx-auto">
+                Un glosario interactivo sobre el nacimiento del Estado Moderno y las raíces de la democracia contemporánea.
+            </p>
+        </div>
+        <!-- Decorative Background Element -->
+        <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+            <i class="fa-solid fa-crown text-9xl absolute -top-10 -left-10 rotate-12"></i>
+            <i class="fa-solid fa-scroll text-9xl absolute -bottom-10 -right-10 -rotate-12"></i>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-6 py-12">
+        <!-- Search and Filter -->
+        <div class="mb-12 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="relative w-full md:w-96">
+                <input type="text" id="searchInput" placeholder="Buscar concepto..." 
+                       class="w-full pl-12 pr-4 py-3 rounded-full border-2 border-amber-200 focus:border-amber-500 outline-none shadow-sm">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-amber-500"></i>
+            </div>
+            <div class="flex gap-2 text-sm text-gray-600 italic">
+                <span class="bg-white px-3 py-1 rounded-full shadow-sm">15 Conceptos Clave</span>
+            </div>
+        </div>
+
+        <!-- Cards Grid -->
+        <div id="glossaryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Cards will be injected by JS -->
+        </div>
+    </main>
+
+    <!-- Modal for details -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-75 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto relative">
+            <button id="closeModal" class="absolute top-4 right-4 text-gray-500 hover:text-black text-2xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="modalContent" class="p-8">
+                <!-- Content injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-royal text-gray-400 py-8 text-center text-sm border-t border-amber-900">
+        <p>&copy; 2024 Glosario Histórico - Del Absolutismo a la Revolución</p>
+    </footer>
+
+    <script>
+        const concepts = [
+            {
+                title: "Monarquía Absoluta",
+                emoji: "👑",
+                definition: "Es un sistema de gobierno donde el Rey tiene el control total, sin división de poderes ni leyes que limiten su voluntad.",
+                explanation: "Imagina que en un país una sola persona es la que hace las reglas, la que decide quién es culpable y la que manda a todo el ejército.",
+                example: "El reinado de Luis XIV en Francia, conocido como el 'Rey Sol'.",
+                image: "https://images.unsplash.com/photo-1599409677391-d55246756268?auto=format&fit=crop&q=80&w=400",
+                relation: "Fue el modelo que centralizó el poder por primera vez, eliminando el desorden de los señores feudales y creando la base territorial de los países actuales."
+            },
+            {
+                title: "Estado Moderno",
+                emoji: "🌍",
+                definition: "Una organización política con territorio delimitado, población constante y un gobierno central fuerte.",
+                explanation: "Es el tatarabuelo de los países de hoy: con fronteras, leyes para todos y una capital central.",
+                example: "La unificación de los reinos de Castilla y Aragón por los Reyes Católicos en España.",
+                image: "https://images.unsplash.com/photo-1548013146-72479768bbaa?auto=format&fit=crop&q=80&w=400",
+                relation: "Es la estructura que heredamos. Sin este concepto, no existirían las instituciones públicas actuales."
+            },
+            {
+                title: "Centralización del Poder",
+                emoji: "🎯",
+                definition: "Concentrar todas las funciones administrativas y políticas en un solo punto o autoridad central.",
+                explanation: "Antes, cada pueblo tenía su propio jefe con sus propias leyes. Con la centralización, todos obedecen al mismo jefe en la capital.",
+                example: "La creación de Consejos Reales en Versalles para administrar toda Francia.",
+                image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&q=80&w=400",
+                relation: "Permitió que el Estado fuera eficiente, pero también generó descontento en las regiones alejadas, lo que llevó a futuras rebeliones."
+            },
+            {
+                title: "Derecho Divino",
+                emoji: "📜",
+                definition: "Teoría que sostiene que la autoridad del Rey proviene directamente de Dios.",
+                explanation: "Se creía que desobedecer al Rey no era solo un crimen contra el gobierno, sino un pecado contra Dios.",
+                example: "Las obras de Jacques Bossuet justificando el absolutismo sagrado.",
+                image: "https://images.unsplash.com/photo-1447069387593-a5de0862481e?auto=format&fit=crop&q=80&w=400",
+                relation: "Fue la mayor justificación del poder absoluto. Al caer esta idea, surgió el concepto de que el poder viene del pueblo (democracia)."
+            },
+            {
+                title: "Nobleza",
+                emoji: "⚔️",
+                definition: "Clase social privilegiada que tradicionalmente poseía tierras y títulos heredados.",
+                explanation: "Eran los antiguos señores de la guerra que el Rey 'domesticó' llevándolos a vivir a su palacio para que no se rebelaran.",
+                example: "Los cortesanos que vivían en Versalles bajo la mirada constante del monarca.",
+                image: "https://images.unsplash.com/photo-1590483734724-383b9f4216b7?auto=format&fit=crop&q=80&w=400",
+                relation: "Al perder su poder político ante el Rey, dejaron espacio para que el Estado se profesionalizara con funcionarios."
+            },
+            {
+                title: "Burguesía",
+                emoji: "💰",
+                definition: "Nueva clase social urbana compuesta por comerciantes, banqueros y profesionales.",
+                explanation: "Personas que tenían dinero pero no títulos de nobleza; eran los motores de la economía en las ciudades.",
+                example: "Los grandes banqueros de la familia Fugger en el Sacro Imperio.",
+                image: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&q=80&w=400",
+                relation: "Fueron quienes financiaron a los Reyes pero luego exigieron derechos, liderando las revoluciones liberales."
+            },
+            {
+                title: "Impuestos",
+                emoji: "⚖️",
+                definition: "Aportaciones económicas obligatorias de los súbditos para financiar los gastos del Estado.",
+                explanation: "El dinero que el Rey cobraba para poder pagar guerras, castillos y funcionarios.",
+                example: "La 'Alcabala' en España o la 'Taille' en Francia.",
+                image: "https://images.unsplash.com/photo-1580519542036-c47de6196ba5?auto=format&fit=crop&q=80&w=400",
+                relation: "Crearon la necesidad de una administración pública, pero su injusticia (los nobles no pagaban) fue la causa principal de las revoluciones."
+            },
+            {
+                title: "Ejército Permanente",
+                emoji: "🛡️",
+                definition: "Fuerza militar profesional mantenida por el Estado de forma continua, incluso en paz.",
+                explanation: "Soldados que trabajan para el Rey todo el año, no campesinos que toman armas solo cuando hay guerra.",
+                example: "Los Tercios españoles, considerados la mejor infantería de su tiempo.",
+                image: "https://images.unsplash.com/photo-1603512318983-a7147716940d?auto=format&fit=crop&q=80&w=400",
+                relation: "Permitió al Estado controlar el territorio y defender sus fronteras con eficiencia, centralizando la violencia legítima."
+            },
+            {
+                title: "Revolución",
+                emoji: "🔥",
+                definition: "Cambio radical, profundo y generalmente violento en las instituciones políticas de una nación.",
+                explanation: "Cuando un sistema ya no funciona y el pueblo decide 'resetearlo' por completo para crear algo nuevo.",
+                example: "La Toma de la Bastilla en 1789, inicio de la Revolución Francesa.",
+                image: "https://images.unsplash.com/photo-1585914924626-45adac9e6b42?auto=format&fit=crop&q=80&w=400",
+                relation: "Fue el final del absolutismo y el nacimiento de los derechos humanos y la ciudadanía."
+            },
+            {
+                title: "Ilustración",
+                emoji: "💡",
+                definition: "Movimiento intelectual que defendía la razón, la ciencia y la libertad como guías de la humanidad.",
+                explanation: "Un grupo de pensadores que dijeron: 'Pensemos por nosotros mismos en lugar de solo obedecer al Rey y a la Iglesia'.",
+                example: "La Enciclopedia de Diderot y D'Alembert.",
+                image: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&q=80&w=400",
+                relation: "Sus ideas de libertad e igualdad destruyeron la base moral del absolutismo e inspiraron las constituciones modernas."
+            },
+            {
+                title: "Absolutismo",
+                emoji: "🏰",
+                definition: "Doctrina política que afirma que el soberano no está sujeto a ninguna limitación institucional más que a la ley divina.",
+                explanation: "Es el nombre del sistema completo donde el Rey tiene el control total sobre la vida de sus súbditos.",
+                example: "El absolutismo ilustrado de reyes como Federico II de Prusia.",
+                image: "https://images.unsplash.com/photo-1572947650440-e8a97ef053b2?auto=format&fit=crop&q=80&w=400",
+                relation: "Fue la etapa necesaria de orden centralizado antes de que surgiera el concepto de democracia."
+            },
+            {
+                title: "Nación",
+                emoji: "🤝",
+                definition: "Conjunto de personas que comparten una misma cultura, lengua e historia en un territorio.",
+                explanation: "No es solo un pedazo de tierra, sino la gente que siente que pertenece al mismo grupo.",
+                example: "El surgimiento del sentimiento nacional francés durante las guerras contra otros reinos.",
+                image: "https://images.unsplash.com/photo-1467307983825-619715426c70?auto=format&fit=crop&q=80&w=400",
+                relation: "Transformó a los 'súbditos' del Rey en 'ciudadanos' de un país, base de la democracia actual."
+            },
+            {
+                title: "Constitución",
+                emoji: "📖",
+                definition: "Ley fundamental de un Estado que establece la organización de poderes y garantiza derechos.",
+                explanation: "Es el manual de instrucciones que el gobernante DEBE seguir; si la rompe, está actuando ilegalmente.",
+                example: "La Constitución francesa de 1791.",
+                image: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&q=80&w=400",
+                relation: "Es la victoria final sobre el absolutismo. Reemplaza la voluntad del Rey por la fuerza de la Ley."
+            },
+            {
+                title: "Burocracia",
+                emoji: "🖊️",
+                definition: "Cuerpo de funcionarios públicos encargados de la administración del Estado.",
+                explanation: "Son las personas contratadas para llevar papeles, cobrar impuestos y hacer que las órdenes del gobierno se cumplan en todo el país.",
+                example: "Los intendentes creados por Richelieu para supervisar las provincias francesas.",
+                image: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&q=80&w=400",
+                relation: "Permitió que el Estado sobreviviera más allá de la vida del Rey, creando una administración estable hasta hoy."
+            },
+            {
+                title: "Soberanía",
+                emoji: "🦅",
+                definition: "Poder supremo y autoridad final sobre un territorio.",
+                explanation: "Es el derecho a decidir por uno mismo sin que nadie de fuera (como otro país o el Papa) te diga qué hacer.",
+                example: "El Tratado de Westfalia de 1648 que reconoció la soberanía de los estados europeos.",
+                image: "https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&q=80&w=400",
+                relation: "Definió la independencia de los países modernos y sentó las bases de las relaciones internacionales actuales."
+            }
+        ];
+
+        const grid = document.getElementById('glossaryGrid');
+        const modal = document.getElementById('modal');
+        const modalContent = document.getElementById('modalContent');
+        const closeModal = document.getElementById('closeModal');
+        const searchInput = document.getElementById('searchInput');
+
+        function renderCards(data) {
+            grid.innerHTML = '';
+            data.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'glossary-card bg-white rounded-xl shadow-md overflow-hidden royal-border p-6 flex flex-col items-center text-center';
+                card.innerHTML = `
+                    <div class="text-5xl mb-4">${item.emoji}</div>
+                    <h3 class="text-2xl font-bold text-royal-blue mb-2">${item.title}</h3>
+                    <p class="text-gray-600 text-sm italic mb-4">${item.definition.substring(0, 80)}...</p>
+                    <button class="mt-auto px-4 py-2 bg-amber-100 text-amber-800 rounded-full text-xs font-semibold hover:bg-amber-200 transition">
+                        Ver Detalles <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                `;
+                card.onclick = () => openModal(item);
+                grid.appendChild(card);
+            });
+        }
+
+        function openModal(item) {
+            modalContent.innerHTML = `
+                <div class="text-center mb-6">
+                    <span class="text-6xl">${item.emoji}</span>
+                    <h2 class="text-4xl font-bold text-royal-blue mt-4">${item.title}</h2>
+                </div>
+                
+                <div class="space-y-6">
+                    <section>
+                        <h4 class="text-gold font-bold uppercase text-xs tracking-widest mb-2 border-b">Definición</h4>
+                        <p class="text-lg italic">"${item.definition}"</p>
+                    </section>
+
+                    <section>
+                        <h4 class="text-gold font-bold uppercase text-xs tracking-widest mb-2 border-b">Explicación Sencilla</h4>
+                        <p class="text-gray-700">${item.explanation}</p>
+                    </section>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <section>
+                            <h4 class="text-gold font-bold uppercase text-xs tracking-widest mb-2 border-b">Ejemplo Histórico</h4>
+                            <p class="text-gray-700 font-semibold">${item.example}</p>
+                        </section>
+                        <img src="${item.image}" alt="${item.title}" class="rounded-lg shadow-inner object-cover h-32 w-full">
+                    </div>
+
+                    <section class="bg-amber-50 p-4 rounded-lg border-l-4 border-amber-400">
+                        <h4 class="text-amber-800 font-bold uppercase text-xs tracking-widest mb-2">Relación con el Estado Moderno / Revoluciones</h4>
+                        <p class="text-amber-900 text-sm leading-relaxed">${item.relation}</p>
+                    </section>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        closeModal.onclick = () => {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        };
+
+        window.onclick = (event) => {
+            if (event.target == modal) closeModal.onclick();
+        };
+
+        searchInput.oninput = (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = concepts.filter(c => 
+                c.title.toLowerCase().includes(term) || 
+                c.definition.toLowerCase().includes(term)
+            );
+            renderCards(filtered);
+        };
+
+        // Initial Render
+        renderCards(concepts);
+    </script>
+</body>
+</html>
